@@ -1,0 +1,2306 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2048 — Arcade Prism Edition</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fredoka & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --gap: 12px;
+      --radius: 15px;
+
+      /* Theme variables (default: Cosmic Aurora) */
+      --bg-base: #07051a;
+      --bg-g1: rgba(124, 58, 237, 0.50);
+      --bg-g2: rgba(6, 182, 212, 0.40);
+      --bg-g3: rgba(236, 72, 153, 0.38);
+      --bg-g4: rgba(16, 185, 129, 0.28);
+      --shell-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.13) 0%, rgba(18, 15, 52, 0.58) 50%, rgba(10, 14, 38, 0.75) 100%);
+      --board-bg: rgba(15, 12, 42, 0.78);
+      --cell-bg: rgba(8, 7, 26, 0.68);
+      --cell-border: rgba(167, 139, 250, 0.22);
+      --accent-1: #38bdf8;
+      --accent-2: #a855f7;
+      --accent-3: #ec4899;
+      --accent-4: #fde047;
+      --title-grad: linear-gradient(120deg, #67e8f9 0%, #c084fc 35%, #fb7185 70%, #fde047 100%);
+      --btn-grad: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
+      --orb-1: #7c3aed;
+      --orb-2: #06b6d4;
+      --orb-3: #ec4899;
+      --orb-4: #10b981;
+      --spark-colors: #67e8f9, #c084fc, #f9a8d4, #fde68a, #6ee7b7;
+      --text-muted: rgba(224, 231, 255, 0.78);
+      --pulse-rgb: 139, 92, 246;
+      --synth-grid: 0;
+    }
+
+    /* Theme: Sunset Synthwave */
+    [data-theme="synthwave"] {
+      --bg-base: #14051e;
+      --bg-g1: rgba(244, 63, 94, 0.48);
+      --bg-g2: rgba(251, 146, 60, 0.42);
+      --bg-g3: rgba(168, 85, 247, 0.45);
+      --bg-g4: rgba(250, 204, 21, 0.26);
+      --shell-bg: linear-gradient(155deg, rgba(255, 210, 190, 0.12) 0%, rgba(38, 10, 52, 0.62) 50%, rgba(20, 6, 36, 0.78) 100%);
+      --board-bg: rgba(28, 8, 42, 0.80);
+      --cell-bg: rgba(16, 4, 26, 0.72);
+      --cell-border: rgba(251, 146, 60, 0.26);
+      --accent-1: #fb923c;
+      --accent-2: #f43f5e;
+      --accent-3: #a855f7;
+      --accent-4: #facc15;
+      --title-grad: linear-gradient(120deg, #fef08a 0%, #fb923c 35%, #f43f5e 70%, #c084fc 100%);
+      --btn-grad: linear-gradient(135deg, #f97316 0%, #e11d48 52%, #9333ea 100%);
+      --orb-1: #f43f5e;
+      --orb-2: #fb923c;
+      --orb-3: #9333ea;
+      --orb-4: #facc15;
+      --text-muted: rgba(255, 228, 214, 0.8);
+      --pulse-rgb: 244, 63, 94;
+      --synth-grid: 1;
+    }
+
+    /* Theme: Tropical Prism */
+    [data-theme="tropical"] {
+      --bg-base: #041d24;
+      --bg-g1: rgba(16, 185, 129, 0.48);
+      --bg-g2: rgba(6, 182, 212, 0.45);
+      --bg-g3: rgba(251, 113, 133, 0.36);
+      --bg-g4: rgba(250, 204, 21, 0.30);
+      --shell-bg: linear-gradient(155deg, rgba(167, 243, 208, 0.14) 0%, rgba(6, 44, 52, 0.62) 50%, rgba(4, 26, 36, 0.78) 100%);
+      --board-bg: rgba(5, 34, 42, 0.80);
+      --cell-bg: rgba(2, 20, 26, 0.70);
+      --cell-border: rgba(45, 212, 191, 0.25);
+      --accent-1: #2dd4bf;
+      --accent-2: #10b981;
+      --accent-3: #fb7185;
+      --accent-4: #fde047;
+      --title-grad: linear-gradient(120deg, #6ee7b7 0%, #22d3ee 35%, #fde047 70%, #fb7185 100%);
+      --btn-grad: linear-gradient(135deg, #10b981 0%, #06b6d4 52%, #f43f5e 100%);
+      --orb-1: #10b981;
+      --orb-2: #06b6d4;
+      --orb-3: #fb7185;
+      --orb-4: #eab308;
+      --text-muted: rgba(204, 251, 241, 0.82);
+      --pulse-rgb: 45, 212, 191;
+      --synth-grid: 0;
+    }
+
+    /* Theme: Candy Neon */
+    [data-theme="candy"] {
+      --bg-base: #19092b;
+      --bg-g1: rgba(244, 114, 182, 0.50);
+      --bg-g2: rgba(56, 189, 248, 0.45);
+      --bg-g3: rgba(163, 230, 53, 0.34);
+      --bg-g4: rgba(167, 139, 250, 0.42);
+      --shell-bg: linear-gradient(155deg, rgba(255, 225, 245, 0.14) 0%, rgba(44, 14, 68, 0.62) 50%, rgba(22, 10, 44, 0.78) 100%);
+      --board-bg: rgba(32, 10, 52, 0.80);
+      --cell-bg: rgba(18, 5, 34, 0.70);
+      --cell-border: rgba(244, 114, 182, 0.28);
+      --accent-1: #f472b6;
+      --accent-2: #38bdf8;
+      --accent-3: #a3e635;
+      --accent-4: #c084fc;
+      --title-grad: linear-gradient(120deg, #f9a8d4 0%, #38bdf8 34%, #a3e635 68%, #c084fc 100%);
+      --btn-grad: linear-gradient(135deg, #ec4899 0%, #3b82f6 52%, #84cc16 100%);
+      --orb-1: #f472b6;
+      --orb-2: #38bdf8;
+      --orb-3: #84cc16;
+      --orb-4: #a855f7;
+      --text-muted: rgba(252, 231, 243, 0.84);
+      --pulse-rgb: 244, 114, 182;
+      --synth-grid: 0;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(ellipse 90% 70% at 10% 10%, var(--bg-g1) 0%, transparent 55%),
+        radial-gradient(ellipse 80% 60% at 90% 15%, var(--bg-g2) 0%, transparent 52%),
+        radial-gradient(ellipse 85% 65% at 80% 90%, var(--bg-g3) 0%, transparent 55%),
+        radial-gradient(ellipse 75% 60% at 15% 88%, var(--bg-g4) 0%, transparent 50%);
+      background-attachment: fixed;
+      color: #f8fafc;
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      overscroll-behavior: none;
+      position: relative;
+      transition: background-color 480ms ease;
+    }
+
+    .font-display {
+      font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
+    }
+
+    /* Optional Synthwave Perspective Horizon Grid */
+    .synth-grid {
+      position: fixed;
+      left: -25%;
+      right: -25%;
+      bottom: -10%;
+      height: 55vh;
+      pointer-events: none;
+      z-index: 0;
+      opacity: var(--synth-grid);
+      transition: opacity 500ms ease;
+      background-image:
+        linear-gradient(to right, rgba(244, 63, 94, 0.28) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(251, 146, 60, 0.28) 1px, transparent 1px);
+      background-size: 54px 36px;
+      transform: perspective(360px) rotateX(68deg);
+      transform-origin: center bottom;
+      mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, transparent 90%);
+      -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, transparent 90%);
+    }
+
+    /* Floating bokeh aurora orbs */
+    .aurora-layer {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(80px);
+      opacity: 0.56;
+      will-change: transform;
+      transition: background 600ms ease;
+    }
+
+    .orb-1 {
+      width: 44vw; height: 44vw; max-width: 480px; max-height: 480px;
+      background: radial-gradient(circle, var(--orb-1) 0%, transparent 70%);
+      top: -12%; left: -10%;
+      animation: drift-1 18s ease-in-out infinite alternate;
+    }
+    .orb-2 {
+      width: 40vw; height: 40vw; max-width: 440px; max-height: 440px;
+      background: radial-gradient(circle, var(--orb-2) 0%, transparent 70%);
+      top: 10%; right: -12%;
+      animation: drift-2 22s ease-in-out infinite alternate;
+    }
+    .orb-3 {
+      width: 42vw; height: 42vw; max-width: 460px; max-height: 460px;
+      background: radial-gradient(circle, var(--orb-3) 0%, transparent 70%);
+      bottom: -14%; right: 10%;
+      animation: drift-3 20s ease-in-out infinite alternate;
+    }
+    .orb-4 {
+      width: 34vw; height: 34vw; max-width: 360px; max-height: 360px;
+      background: radial-gradient(circle, var(--orb-4) 0%, transparent 70%);
+      bottom: 6%; left: -8%;
+      animation: drift-1 24s ease-in-out infinite alternate-reverse;
+    }
+
+    @keyframes drift-1 {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(55px, 42px, 0) scale(1.16); }
+    }
+    @keyframes drift-2 {
+      0% { transform: translate3d(0, 0, 0) scale(1.06); }
+      100% { transform: translate3d(-62px, 48px, 0) scale(0.94); }
+    }
+    @keyframes drift-3 {
+      0% { transform: translate3d(0, 0, 0) scale(0.94); }
+      100% { transform: translate3d(-44px, -54px, 0) scale(1.14); }
+    }
+
+    #bg-canvas {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 1;
+    }
+    #fx-canvas {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 60;
+    }
+
+    /* Theme Picker Pills */
+    .theme-bar {
+      position: relative;
+      z-index: 12;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .theme-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: rgba(255, 255, 255, 0.85);
+      background: rgba(15, 12, 38, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      cursor: pointer;
+      transition: transform 140ms ease, border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+    }
+
+    .theme-pill:hover {
+      transform: translateY(-1px);
+      border-color: rgba(255, 255, 255, 0.42);
+    }
+
+    .theme-pill.active {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.16);
+      border-color: var(--accent-1);
+      box-shadow: 0 0 18px rgba(var(--pulse-rgb), 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .theme-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    /* Rotating Conic-Gradient Neon Frame Wrapper */
+    .shell-frame {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 478px;
+      padding: 2.5px;
+      border-radius: 30px;
+      overflow: hidden;
+      box-shadow:
+        0 32px 72px -12px rgba(0, 0, 0, 0.78),
+        0 0 46px rgba(var(--pulse-rgb), 0.30);
+    }
+
+    .shell-frame::before {
+      content: "";
+      position: absolute;
+      inset: -50%;
+      background: conic-gradient(
+        from 0deg,
+        var(--accent-1),
+        var(--accent-2),
+        var(--accent-3),
+        var(--accent-4),
+        var(--accent-1)
+      );
+      animation: rotate-border 7s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes rotate-border {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Micro Screen Shake on Big Merges */
+    @keyframes micro-shake {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      20% { transform: translate3d(-4px, 2px, 0); }
+      40% { transform: translate3d(4px, -2px, 0); }
+      60% { transform: translate3d(-2px, -3px, 0); }
+      80% { transform: translate3d(3px, 1px, 0); }
+    }
+
+    .shake-active {
+      animation: micro-shake 220ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+
+    /* Frosted Glassmorphism Main Card */
+    .glass-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      padding: 20px;
+      border-radius: 28px;
+      background: var(--shell-bg);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.28);
+      transition: background 480ms ease;
+    }
+
+    /* Sculpted Gradient Title */
+    .title-glow {
+      background: var(--title-grad);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 4px 18px rgba(var(--pulse-rgb), 0.55));
+      animation: shimmer-text 5.5s linear infinite;
+    }
+
+    @keyframes shimmer-text {
+      0% { background-position: 0% center; }
+      100% { background-position: 220% center; }
+    }
+
+    .subtitle-text {
+      color: var(--text-muted);
+    }
+
+    /* Gradient Score Cards with pop animation */
+    .score-card {
+      background: linear-gradient(160deg, rgba(56, 189, 248, 0.24), rgba(79, 70, 229, 0.34));
+      border: 1px solid rgba(125, 211, 252, 0.36);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    .best-card {
+      background: linear-gradient(160deg, rgba(251, 191, 36, 0.26), rgba(236, 72, 153, 0.30));
+      border: 1px solid rgba(253, 224, 71, 0.42);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    @keyframes num-pop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.24); }
+      100% { transform: scale(1); }
+    }
+
+    .score-pop {
+      animation: num-pop 220ms cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+
+    /* Glossy Action Buttons */
+    .btn-gloss {
+      position: relative;
+      overflow: hidden;
+      transition: transform 140ms ease, box-shadow 180ms ease, filter 180ms ease;
+    }
+    .btn-gloss::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.26) 0%, transparent 55%);
+      pointer-events: none;
+    }
+    .btn-gloss:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.1);
+    }
+    .btn-gloss:active:not(:disabled) {
+      transform: translateY(1px) scale(0.95);
+    }
+
+    .btn-primary-theme {
+      background: var(--btn-grad);
+      box-shadow: 0 10px 24px -6px rgba(var(--pulse-rgb), 0.65);
+    }
+
+    /* 3D Recessed Board Container */
+    .board-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: var(--board-bg);
+      border-radius: 20px;
+      padding: var(--gap);
+      box-shadow:
+        0 20px 44px -10px rgba(0, 0, 0, 0.78),
+        0 0 0 2px var(--cell-border),
+        0 0 32px rgba(var(--pulse-rgb), 0.22),
+        inset 0 4px 16px rgba(0, 0, 0, 0.65);
+      touch-action: none;
+      transition: background 480ms ease;
+    }
+
+    .grid-bg {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: var(--gap);
+      width: 100%;
+      height: 100%;
+    }
+
+    .grid-cell {
+      background: var(--cell-bg);
+      border-radius: var(--radius);
+      border: 1px solid var(--cell-border);
+      box-shadow:
+        inset 0 4px 10px rgba(0, 0, 0, 0.58),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .tile-layer {
+      position: absolute;
+      inset: var(--gap);
+      pointer-events: none;
+    }
+
+    .popup-layer {
+      position: absolute;
+      inset: var(--gap);
+      pointer-events: none;
+      z-index: 35;
+    }
+
+    /* Tile positioning and smooth sliding */
+    .tile {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: calc((100% - 3 * var(--gap)) / 4);
+      height: calc((100% - 3 * var(--gap)) / 4);
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      line-height: 1;
+      will-change: transform;
+      transition: transform 115ms cubic-bezier(0.22, 0.85, 0.28, 1);
+    }
+
+    /* 3D Glossy Gem/Candy Tile Inner with Crisp Bottom Bevel */
+    .tile-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.32);
+      border-bottom: 4px solid rgba(0, 0, 0, 0.28);
+      box-shadow:
+        0 8px 18px rgba(0, 0, 0, 0.38),
+        inset 0 2px 2px rgba(255, 255, 255, 0.52),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.18);
+    }
+
+    /* Top specular gloss reflection */
+    .tile-inner::before {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 6%;
+      right: 6%;
+      height: 44%;
+      border-radius: 11px 11px 46% 46%;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.44) 0%, rgba(255, 255, 255, 0.05) 100%);
+      pointer-events: none;
+    }
+
+    /* Diagonal shimmer sweep for high-value tiles */
+    .tile-shimmer .tile-inner::after {
+      content: "";
+      position: absolute;
+      top: -20%;
+      left: -80%;
+      width: 55%;
+      height: 140%;
+      background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.42) 50%, transparent 100%);
+      transform: skewX(-20deg);
+      animation: tile-shine 3.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes tile-shine {
+      0%, 55% { left: -80%; }
+      100% { left: 150%; }
+    }
+
+    /* Elastic Spring Bounce Spawn */
+    @keyframes tile-pop-in {
+      0% { transform: scale(0.15); opacity: 0; }
+      60% { transform: scale(1.12); opacity: 1; }
+      82% { transform: scale(0.95); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Squash-and-Stretch Merge with Flash Halo */
+    @keyframes tile-merge-pop {
+      0% { transform: scale(1); filter: brightness(1); }
+      38% { transform: scale(1.22, 1.14); filter: brightness(1.38); }
+      72% { transform: scale(0.96, 1.04); filter: brightness(1.08); }
+      100% { transform: scale(1); filter: brightness(1); }
+    }
+
+    .tile-new .tile-inner {
+      animation: tile-pop-in 210ms cubic-bezier(0.18, 0.89, 0.32, 1.28) backwards;
+    }
+
+    .tile-merged {
+      z-index: 20;
+    }
+
+    .tile-merged .tile-inner {
+      animation: tile-merge-pop 240ms cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+
+    /* Floating score delta on Score Card */
+    @keyframes score-float {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -36px) scale(1.28); }
+    }
+
+    .score-delta {
+      position: absolute;
+      left: 50%;
+      top: -6px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--accent-4);
+      pointer-events: none;
+      animation: score-float 720ms ease-out forwards;
+      text-shadow: 0 2px 12px rgba(250, 204, 21, 0.9);
+      white-space: nowrap;
+    }
+
+    /* In-board Floating Popups (+16, COMBO x2!, AMAZING!) */
+    @keyframes cell-popup-rise {
+      0% { opacity: 0; transform: translate(-50%, -30%) scale(0.6); }
+      22% { opacity: 1; transform: translate(-50%, -75%) scale(1.18); }
+      100% { opacity: 0; transform: translate(-50%, -155%) scale(1); }
+    }
+
+    .cell-popup {
+      position: absolute;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      white-space: nowrap;
+      pointer-events: none;
+      animation: cell-popup-rise 780ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      text-shadow: 0 3px 12px rgba(0, 0, 0, 0.72), 0 0 16px currentColor;
+    }
+
+    /* Center-top Milestone Voice & Visual Banner */
+    @keyframes milestone-banner-anim {
+      0% { opacity: 0; transform: translate(-50%, -28px) scale(0.65); }
+      16% { opacity: 1; transform: translate(-50%, 0) scale(1.08); }
+      26% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      82% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -18px) scale(0.92); }
+    }
+
+    .milestone-banner {
+      position: fixed;
+      top: 16%;
+      left: 50%;
+      z-index: 80;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 12px 30px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.24) 0%, rgba(18, 12, 48, 0.82) 100%);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      box-shadow:
+        0 18px 44px rgba(0, 0, 0, 0.55),
+        0 0 36px var(--milestone-glow, rgba(168, 85, 247, 0.75)),
+        inset 0 2px 2px rgba(255, 255, 255, 0.55);
+      animation: milestone-banner-anim 2050ms cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+    }
+
+    .milestone-banner-badge {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .milestone-banner-text {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1.85rem, 6vw, 2.6rem);
+      font-weight: 700;
+      line-height: 1.05;
+      color: #ffffff;
+      text-shadow: 0 3px 14px rgba(0, 0, 0, 0.5), 0 0 24px var(--milestone-glow, rgba(168, 85, 247, 0.9));
+    }
+
+    /* Ultra-Vivid 3D Glossy Tile Palette */
+    .tile-2 .tile-inner {
+      background: linear-gradient(145deg, #7dd3fc 0%, #0ea5e9 55%, #0369a1 100%);
+      color: #f0f9ff;
+      font-size: clamp(1.6rem, 6.2vw, 2.3rem);
+      box-shadow: 0 8px 20px rgba(14, 165, 233, 0.50), inset 0 2px 2px rgba(255,255,255,0.58);
+    }
+    .tile-4 .tile-inner {
+      background: linear-gradient(145deg, #6ee7b7 0%, #10b981 55%, #047857 100%);
+      color: #ecfdf5;
+      font-size: clamp(1.6rem, 6.2vw, 2.3rem);
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.52), inset 0 2px 2px rgba(255,255,255,0.58);
+    }
+    .tile-8 .tile-inner {
+      background: linear-gradient(145deg, #fde047 0%, #f59e0b 52%, #c2410c 100%);
+      color: #fff;
+      font-size: clamp(1.6rem, 6.2vw, 2.3rem);
+      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.58), inset 0 2px 2px rgba(255,255,255,0.6);
+    }
+    .tile-16 .tile-inner {
+      background: linear-gradient(145deg, #fdba74 0%, #f97316 48%, #be123c 100%);
+      color: #fff;
+      font-size: clamp(1.52rem, 5.8vw, 2.18rem);
+      box-shadow: 0 8px 24px rgba(249, 115, 22, 0.62), inset 0 2px 2px rgba(255,255,255,0.55);
+    }
+    .tile-32 .tile-inner {
+      background: linear-gradient(145deg, #fda4af 0%, #ec4899 52%, #9f1239 100%);
+      color: #fff;
+      font-size: clamp(1.52rem, 5.8vw, 2.18rem);
+      box-shadow: 0 8px 26px rgba(236, 72, 153, 0.65), inset 0 2px 2px rgba(255,255,255,0.55);
+    }
+    .tile-64 .tile-inner {
+      background: linear-gradient(145deg, #f5d0fe 0%, #d946ef 50%, #7e22ce 100%);
+      color: #fff;
+      font-size: clamp(1.52rem, 5.8vw, 2.18rem);
+      box-shadow: 0 8px 28px rgba(217, 70, 239, 0.68), inset 0 2px 2px rgba(255,255,255,0.58);
+    }
+    .tile-128 .tile-inner {
+      background: linear-gradient(145deg, #c4b5fd 0%, #7c3aed 52%, #3730a3 100%);
+      color: #fff;
+      font-size: clamp(1.32rem, 5vw, 1.92rem);
+      box-shadow: 0 0 28px rgba(139, 92, 246, 0.78), inset 0 2px 2px rgba(255,255,255,0.62);
+    }
+    .tile-256 .tile-inner {
+      background: linear-gradient(145deg, #67e8f9 0%, #3b82f6 52%, #4338ca 100%);
+      color: #fff;
+      font-size: clamp(1.32rem, 5vw, 1.92rem);
+      box-shadow: 0 0 30px rgba(34, 211, 238, 0.82), inset 0 2px 2px rgba(255,255,255,0.62);
+    }
+    .tile-512 .tile-inner {
+      background: linear-gradient(145deg, #86efac 0%, #06b6d4 52%, #1d4ed8 100%);
+      color: #fff;
+      font-size: clamp(1.32rem, 5vw, 1.92rem);
+      box-shadow: 0 0 32px rgba(74, 222, 128, 0.82), inset 0 2px 2px rgba(255,255,255,0.65);
+    }
+    .tile-1024 .tile-inner {
+      background: linear-gradient(145deg, #fde047 0%, #ec4899 52%, #6d28d9 100%);
+      color: #fff;
+      font-size: clamp(1.12rem, 4.4vw, 1.58rem);
+      box-shadow: 0 0 36px rgba(236, 72, 153, 0.86), inset 0 2px 2px rgba(255,255,255,0.68);
+    }
+    .tile-2048 .tile-inner {
+      background: linear-gradient(135deg, #fef08a 0%, #f59e0b 32%, #ec4899 68%, #8b5cf6 100%);
+      background-size: 220% 220%;
+      animation: rainbow-shift 2.8s ease infinite;
+      color: #fff;
+      font-size: clamp(1.12rem, 4.4vw, 1.58rem);
+      box-shadow: 0 0 42px rgba(250, 204, 21, 0.92), 0 0 22px rgba(236, 72, 153, 0.78), inset 0 2px 2px rgba(255,255,255,0.75);
+    }
+    .tile-super .tile-inner {
+      background: linear-gradient(135deg, #22d3ee 0%, #a855f7 30%, #ec4899 60%, #facc15 100%);
+      background-size: 240% 240%;
+      animation: rainbow-shift 2.2s linear infinite;
+      color: #fff;
+      font-size: clamp(0.95rem, 3.8vw, 1.35rem);
+      box-shadow: 0 0 46px rgba(168, 85, 247, 0.95), 0 0 24px rgba(34, 211, 238, 0.8), inset 0 2px 2px rgba(255,255,255,0.8);
+    }
+
+    @keyframes rainbow-shift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Overlay transitions */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      border-radius: 20px;
+      background: rgba(11, 8, 32, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      text-align: center;
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 260ms ease;
+    }
+
+    .overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    @media (max-width: 440px) {
+      :root {
+        --gap: 9px;
+        --radius: 12px;
+      }
+      .glass-shell {
+        padding: 14px;
+        border-radius: 22px;
+      }
+      .shell-frame {
+        border-radius: 24px;
+      }
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-center px-3 py-4 sm:px-4 sm:py-6">
+
+  <!-- Optional Synthwave Horizon Grid -->
+  <div class="synth-grid" aria-hidden="true"></div>
+
+  <!-- Animated Aurora Glowing Orbs -->
+  <div class="aurora-layer" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="orb orb-4"></div>
+  </div>
+
+  <!-- Living Nebula + Pulse Waves + Sparkles Canvas -->
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <!-- Merge Bursts, Glowing Rings & Confetti Canvas -->
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+  <!-- Milestone Banner Container -->
+  <div id="milestone-layer" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Theme Switcher Pills -->
+  <nav class="theme-bar" aria-label="Color theme selector">
+    <button type="button" class="theme-pill" data-set-theme="cosmic">
+      <span class="theme-dot" style="background: #a855f7; color: #a855f7;"></span>
+      Cosmic Aurora
+    </button>
+    <button type="button" class="theme-pill" data-set-theme="synthwave">
+      <span class="theme-dot" style="background: #fb923c; color: #fb923c;"></span>
+      Synthwave
+    </button>
+    <button type="button" class="theme-pill" data-set-theme="tropical">
+      <span class="theme-dot" style="background: #2dd4bf; color: #2dd4bf;"></span>
+      Tropical
+    </button>
+    <button type="button" class="theme-pill" data-set-theme="candy">
+      <span class="theme-dot" style="background: #f472b6; color: #f472b6;"></span>
+      Candy Neon
+    </button>
+  </nav>
+
+  <!-- Rotating Neon Conic-Gradient Border Frame -->
+  <div id="shell-frame" class="shell-frame">
+    <main class="glass-shell flex flex-col gap-4 sm:gap-5">
+      <!-- Header: Title + Score Cards -->
+      <header class="flex items-center justify-between gap-2.5">
+        <div>
+          <h1 class="font-display text-4xl sm:text-5xl font-bold tracking-tight title-glow leading-none">
+            2048
+          </h1>
+          <p class="subtitle-text text-[11px] sm:text-xs mt-1 font-medium">Arcade Prism Edition</p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="score-card relative rounded-2xl px-3.5 py-2 min-w-[78px] text-center">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-sky-200">Score</div>
+            <div id="score" class="font-display text-xl sm:text-2xl font-bold text-white leading-tight">0</div>
+            <div id="score-delta-container"></div>
+          </div>
+          <div class="best-card rounded-2xl px-3.5 py-2 min-w-[78px] text-center">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-amber-200">Best</div>
+            <div id="best-score" class="font-display text-xl sm:text-2xl font-bold text-white leading-tight">0</div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Action Toolbar -->
+      <section class="flex items-center justify-between gap-2 flex-wrap">
+        <div class="flex items-center gap-2 text-xs subtitle-text">
+          <span class="hidden sm:inline"><kbd class="px-1.5 py-0.5 rounded-md bg-white/10 border border-white/20 text-white font-semibold">Arrows</kbd> / <kbd class="px-1.5 py-0.5 rounded-md bg-white/10 border border-white/20 text-white font-semibold">WASD</kbd></span>
+          <span class="sm:hidden">Swipe to move</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            id="sound-btn"
+            type="button"
+            title="Cycle sound style: Crystal Chime / Synth Arcade / Muted"
+            aria-label="Cycle sound style"
+            class="btn-gloss flex items-center gap-1.5 px-3 h-9 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-cyan-200 border border-white/20 shadow-md"
+          >
+            <svg id="sound-icon-on" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 0 1 0 12.728M16.463 8.288a5.25 5.25 0 0 1 0 7.424M6.75 8.25l4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z" />
+            </svg>
+            <svg id="sound-icon-off" class="w-4 h-4 shrink-0 hidden text-rose-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75 19.5 12m0 0 2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6 4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z" />
+            </svg>
+            <span id="sound-mode-label" class="whitespace-nowrap">Crystal</span>
+          </button>
+
+          <button
+            id="undo-btn"
+            type="button"
+            disabled
+            title="Undo last move (Z / Ctrl+Z)"
+            class="btn-gloss flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/20 shadow-md disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3" />
+            </svg>
+            <span>Undo</span>
+            <span id="undo-count" class="text-[10px] bg-black/40 text-cyan-200 px-1.5 py-0.5 rounded-md hidden">0</span>
+          </button>
+
+          <button
+            id="new-game-btn"
+            type="button"
+            class="btn-gloss btn-primary-theme flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white border border-white/25"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
+            </svg>
+            <span>New Game</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Game Board -->
+      <div id="board-wrapper" class="board-wrapper" aria-label="2048 game board">
+        <div class="grid-bg" aria-hidden="true">
+          <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div>
+          <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div>
+          <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div>
+          <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div>
+        </div>
+
+        <div id="tile-layer" class="tile-layer"></div>
+        <div id="popup-layer" class="popup-layer"></div>
+
+        <!-- Win Overlay -->
+        <div id="win-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="win-title">
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-yellow-300 via-amber-400 to-pink-500 flex items-center justify-center shadow-lg shadow-amber-500/50 mb-4 animate-bounce">
+            <svg class="w-9 h-9 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 0 1 3 3h-15a3 3 0 0 1 3-3m9 0v-3.375c0-.621-.503-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.007 0H9.497m5.007 0a7.454 7.454 0 0 1-.982-3.172M9.497 14.25a7.454 7.454 0 0 0 .981-3.172M5.25 4.236c-.982.143-1.954.317-2.916.52A6.003 6.003 0 0 0 7.73 9.728M5.25 4.236V4.5c0 2.108.966 3.99 2.48 5.228M5.25 4.236V2.721C7.456 2.41 9.71 2.25 12 2.25c2.291 0 4.545.16 6.75.47v1.516M7.73 9.728a6.726 6.726 0 0 0 2.748 1.35m8.272-6.842V4.5c0 2.108-.966 3.99-2.48 5.228m2.48-5.492a46.32 46.32 0 0 1 2.916.52 6.003 6.003 0 0 1-5.395 4.972m0 0a6.726 6.726 0 0 1-2.749 1.35m0 0a6.772 6.772 0 0 1-3.044 0" />
+            </svg>
+          </div>
+          <h2 id="win-title" class="font-display text-3xl font-bold title-glow mb-1">You Won!</h2>
+          <p class="text-indigo-100 text-sm mb-6">You hit the <strong class="text-yellow-300">2048</strong> tile! Keep chasing higher combos?</p>
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <button id="keep-playing-btn" type="button" class="btn-gloss px-5 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-amber-400 to-pink-500 text-white shadow-lg shadow-pink-900/40">
+              Keep Playing
+            </button>
+            <button id="win-restart-btn" type="button" class="btn-gloss px-5 py-2.5 rounded-xl text-sm font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/20">
+              New Game
+            </button>
+          </div>
+        </div>
+
+        <!-- Game Over Overlay -->
+        <div id="gameover-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
+          <h2 id="gameover-title" class="font-display text-3xl font-bold bg-gradient-to-r from-rose-300 to-orange-300 bg-clip-text text-transparent mb-1">Game Over</h2>
+          <p class="subtitle-text text-sm mb-3">No more valid moves remaining.</p>
+          <div class="score-card rounded-2xl px-6 py-2.5 mb-6">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-sky-200 block">Final Score</span>
+            <span id="final-score" class="font-display text-2xl font-bold text-white">0</span>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <button id="gameover-undo-btn" type="button" class="btn-gloss px-5 py-2.5 rounded-xl text-sm font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/20 disabled:opacity-40">
+              Undo Move
+            </button>
+            <button id="gameover-restart-btn" type="button" class="btn-gloss btn-primary-theme px-5 py-2.5 rounded-xl text-sm font-bold text-white">
+              Try Again
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <footer class="text-center text-[11px] subtitle-text opacity-80">
+        Multi-step Undo (Z / Ctrl+Z) &middot; Auto-saved locally
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      const GRID_SIZE = 4;
+      const MAX_HISTORY = 20;
+      const STORAGE_BEST_KEY = '2048_modern_best_score';
+      const STORAGE_STATE_KEY = '2048_modern_game_state';
+      const STORAGE_SOUND_KEY = '2048_modern_sound_enabled';
+      const STORAGE_SOUND_MODE_KEY = '2048_modern_sound_mode';
+      const STORAGE_THEME_KEY = '2048_modern_theme';
+
+      // DOM Elements
+      const shellFrame = document.getElementById('shell-frame');
+      const boardWrapper = document.getElementById('board-wrapper');
+      const tileLayer = document.getElementById('tile-layer');
+      const popupLayer = document.getElementById('popup-layer');
+      const milestoneLayer = document.getElementById('milestone-layer');
+      const scoreEl = document.getElementById('score');
+      const bestScoreEl = document.getElementById('best-score');
+      const scoreDeltaContainer = document.getElementById('score-delta-container');
+      const undoBtn = document.getElementById('undo-btn');
+      const undoCountEl = document.getElementById('undo-count');
+      const newGameBtn = document.getElementById('new-game-btn');
+      const soundBtn = document.getElementById('sound-btn');
+      const soundIconOn = document.getElementById('sound-icon-on');
+      const soundIconOff = document.getElementById('sound-icon-off');
+      const soundModeLabel = document.getElementById('sound-mode-label');
+      const winOverlay = document.getElementById('win-overlay');
+      const gameoverOverlay = document.getElementById('gameover-overlay');
+      const finalScoreEl = document.getElementById('final-score');
+      const keepPlayingBtn = document.getElementById('keep-playing-btn');
+      const winRestartBtn = document.getElementById('win-restart-btn');
+      const gameoverUndoBtn = document.getElementById('gameover-undo-btn');
+      const gameoverRestartBtn = document.getElementById('gameover-restart-btn');
+      const themePills = document.querySelectorAll('.theme-pill');
+
+      // Theme Management
+      const THEME_PALETTES = {
+        cosmic: ['#67e8f9', '#c084fc', '#f9a8d4', '#fde68a', '#6ee7b7'],
+        synthwave: ['#fde047', '#fb923c', '#f43f5e', '#c084fc', '#f9a8d4'],
+        tropical: ['#6ee7b7', '#22d3ee', '#fde047', '#fb7185', '#5eead4'],
+        candy: ['#f9a8d4', '#38bdf8', '#a3e635', '#c084fc', '#fde047']
+      };
+
+      let currentTheme = loadTheme();
+
+      function loadTheme() {
+        try {
+          const saved = localStorage.getItem(STORAGE_THEME_KEY);
+          return THEME_PALETTES[saved] ? saved : 'cosmic';
+        } catch {
+          return 'cosmic';
+        }
+      }
+
+      function applyTheme(theme) {
+        currentTheme = THEME_PALETTES[theme] ? theme : 'cosmic';
+        document.documentElement.setAttribute('data-theme', currentTheme);
+        themePills.forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.setTheme === currentTheme);
+        });
+        try {
+          localStorage.setItem(STORAGE_THEME_KEY, currentTheme);
+        } catch {}
+        // Recolor live background sparkles
+        const pal = THEME_PALETTES[currentTheme];
+        for (const s of sparkles) {
+          s.color = pal[Math.floor(Math.random() * pal.length)];
+        }
+      }
+
+      themePills.forEach(btn => {
+        btn.addEventListener('click', () => {
+          applyTheme(btn.dataset.setTheme);
+          playThemeSwitchSound();
+          triggerPulseWave();
+        });
+      });
+
+      // ============================================================
+      // Studio-Grade Web Audio API Engine (Zero External Assets)
+      // Features: Master Dynamics Compressor, Synthetic Convolution
+      // Reverb, Stereo Panning, Pentatonic Merge Chimes, Combos
+      // Modes: 'crystal' (Crystal Chime), 'synth' (Synth Arcade), 'muted'
+      // ============================================================
+      const SOUND_MODES = ['crystal', 'synth', 'muted'];
+      const SOUND_MODE_LABELS = {
+        crystal: 'Crystal',
+        synth: 'Synth',
+        muted: 'Muted'
+      };
+      // Pentatonic frequency table (C4 -> E6) for musical tile scaling
+      const PENTATONIC_HZ = [
+        261.63, // 2
+        293.66, // 4
+        329.63, // 8
+        392.00, // 16
+        440.00, // 32
+        523.25, // 64
+        587.33, // 128
+        659.25, // 256
+        783.99, // 512
+        880.00, // 1024
+        1046.50, // 2048
+        1174.66, // 4096
+        1318.51  // 8192+
+      ];
+
+      let soundMode = loadSoundMode();
+      let audioCtx = null;
+      let masterGain = null;
+      let dryBus = null;
+      let reverbBus = null;
+      let compressor = null;
+      let convolver = null;
+
+      function loadSoundMode() {
+        try {
+          const savedMode = localStorage.getItem(STORAGE_SOUND_MODE_KEY);
+          if (SOUND_MODES.includes(savedMode)) return savedMode;
+          const legacyEnabled = localStorage.getItem(STORAGE_SOUND_KEY);
+          if (legacyEnabled === 'false') return 'muted';
+          return 'crystal';
+        } catch {
+          return 'crystal';
+        }
+      }
+
+      function saveSoundMode(mode) {
+        try {
+          localStorage.setItem(STORAGE_SOUND_MODE_KEY, mode);
+          localStorage.setItem(STORAGE_SOUND_KEY, String(mode !== 'muted'));
+        } catch {}
+      }
+
+      function updateSoundIcon() {
+        const isMuted = soundMode === 'muted';
+        soundIconOn.classList.toggle('hidden', isMuted);
+        soundIconOff.classList.toggle('hidden', !isMuted);
+        soundModeLabel.textContent = SOUND_MODE_LABELS[soundMode] || 'Crystal';
+        soundBtn.classList.toggle('text-cyan-200', soundMode === 'crystal');
+        soundBtn.classList.toggle('text-fuchsia-200', soundMode === 'synth');
+        soundBtn.classList.toggle('text-rose-300', isMuted);
+      }
+
+      function createImpulseResponse(ctx, duration = 1.45, decay = 3.2) {
+        const rate = ctx.sampleRate;
+        const length = Math.floor(rate * duration);
+        const impulse = ctx.createBuffer(2, length, rate);
+        for (let ch = 0; ch < 2; ch++) {
+          const data = impulse.getChannelData(ch);
+          for (let i = 0; i < length; i++) {
+            const env = Math.pow(1 - i / length, decay);
+            data[i] = (Math.random() * 2 - 1) * env * 0.6;
+          }
+        }
+        return impulse;
+      }
+
+      function initAudioGraph() {
+        if (audioCtx) return audioCtx;
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return null;
+          audioCtx = new Ctx();
+
+          // Master chain: dry/wet -> dynamics compressor -> master gain -> destination
+          compressor = audioCtx.createDynamicsCompressor();
+          compressor.threshold.setValueAtTime(-16, audioCtx.currentTime);
+          compressor.knee.setValueAtTime(18, audioCtx.currentTime);
+          compressor.ratio.setValueAtTime(4, audioCtx.currentTime);
+          compressor.attack.setValueAtTime(0.004, audioCtx.currentTime);
+          compressor.release.setValueAtTime(0.18, audioCtx.currentTime);
+
+          masterGain = audioCtx.createGain();
+          masterGain.gain.setValueAtTime(0.88, audioCtx.currentTime);
+
+          dryBus = audioCtx.createGain();
+          dryBus.gain.setValueAtTime(0.86, audioCtx.currentTime);
+
+          convolver = audioCtx.createConvolver();
+          convolver.buffer = createImpulseResponse(audioCtx, 1.4, 3.0);
+
+          reverbBus = audioCtx.createGain();
+          reverbBus.gain.setValueAtTime(0.28, audioCtx.currentTime);
+
+          dryBus.connect(compressor);
+          reverbBus.connect(convolver);
+          convolver.connect(compressor);
+          compressor.connect(masterGain);
+          masterGain.connect(audioCtx.destination);
+        } catch {
+          audioCtx = null;
+        }
+        return audioCtx;
+      }
+
+      function getAudioContext() {
+        if (soundMode === 'muted') return null;
+        const ctx = initAudioGraph();
+        if (!ctx) return null;
+        if (ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      function unlockAudioOnGesture() {
+        if (soundMode === 'muted') return;
+        const ctx = initAudioGraph();
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+      }
+
+      window.addEventListener('pointerdown', unlockAudioOnGesture, { once: true, passive: true });
+      window.addEventListener('touchstart', unlockAudioOnGesture, { once: true, passive: true });
+      window.addEventListener('keydown', unlockAudioOnGesture, { once: true, passive: true });
+
+      function createPanner(ctx, panValue = 0) {
+        if (typeof ctx.createStereoPanner === 'function') {
+          const panner = ctx.createStereoPanner();
+          panner.pan.setValueAtTime(Math.max(-1, Math.min(1, panValue)), ctx.currentTime);
+          return panner;
+        }
+        return ctx.createGain();
+      }
+
+      function colToPan(col) {
+        return ((col / (GRID_SIZE - 1)) * 2 - 1) * 0.72;
+      }
+
+      function valueToPentatonicFreq(value) {
+        const idx = Math.max(0, Math.min(PENTATONIC_HZ.length - 1, Math.round(Math.log2(Math.max(2, value))) - 1));
+        return PENTATONIC_HZ[idx];
+      }
+
+      function playTone({
+        ctx, freq, start = ctx.currentTime, duration = 0.25,
+        type = 'sine', gainPeak = 0.12, pan = 0, wet = 0.35,
+        freqEnd = null, filterHz = null, attack = 0.006
+      }) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const panner = createPanner(ctx, pan);
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, start);
+        if (freqEnd !== null) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), start + duration);
+        }
+
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.linearRampToValueAtTime(gainPeak, start + attack);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+        let lastNode = osc;
+        if (filterHz) {
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(filterHz, start);
+          filter.Q.setValueAtTime(1.2, start);
+          lastNode.connect(filter);
+          lastNode = filter;
+        }
+
+        lastNode.connect(gain);
+        gain.connect(panner);
+        panner.connect(dryBus);
+        if (wet > 0) {
+          const wetGain = ctx.createGain();
+          wetGain.gain.setValueAtTime(wet, start);
+          panner.connect(wetGain);
+          wetGain.connect(reverbBus);
+        }
+
+        osc.start(start);
+        osc.stop(start + duration + 0.03);
+      }
+
+      // 1. Soft stereo-panned marimba/glass chime on tile slides/moves
+      function playMoveSound(direction = 'right') {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const pan = direction === 'left' ? -0.45 : direction === 'right' ? 0.45 : 0;
+        const jitter = 0.94 + Math.random() * 0.12;
+        const baseFreq = (soundMode === 'synth' ? 210 : 285) * jitter;
+
+        playTone({
+          ctx,
+          freq: baseFreq,
+          freqEnd: baseFreq * 0.72,
+          start: now,
+          duration: 0.1,
+          type: soundMode === 'synth' ? 'triangle' : 'sine',
+          gainPeak: 0.075,
+          pan,
+          wet: 0.22,
+          filterHz: soundMode === 'synth' ? 1100 : 2400
+        });
+      }
+
+      // Soft crystalline ping when a new tile spawns
+      function playSpawnSound(col = 1.5) {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime + 0.035;
+        playTone({
+          ctx,
+          freq: soundMode === 'synth' ? 760 : 1180,
+          freqEnd: soundMode === 'synth' ? 920 : 1320,
+          start: now,
+          duration: 0.085,
+          type: 'sine',
+          gainPeak: 0.028,
+          pan: colToPan(col),
+          wet: 0.35
+        });
+      }
+
+      // 2. Lush, layered pentatonic musical merge chimes with stereo panning
+      function playMergeSound(maxValue = 8, combo = 1, col = 1.5) {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const isSynth = soundMode === 'synth';
+        const baseFreq = valueToPentatonicFreq(maxValue) * (isSynth ? 1.0 : 1.0);
+        const pan = colToPan(col);
+        const boost = Math.min(combo - 1, 5) * 0.015;
+
+        // Warm bell fundamental
+        playTone({
+          ctx,
+          freq: baseFreq,
+          start: now,
+          duration: isSynth ? 0.24 : 0.34,
+          type: isSynth ? 'sawtooth' : 'sine',
+          gainPeak: (isSynth ? 0.085 : 0.13) + boost,
+          pan,
+          wet: isSynth ? 0.28 : 0.45,
+          filterHz: isSynth ? 1500 + baseFreq * 1.4 : null
+        });
+
+        // Shimmering fifth / octave harmonic
+        playTone({
+          ctx,
+          freq: baseFreq * (isSynth ? 1.5 : 2.0),
+          start: now + 0.012,
+          duration: isSynth ? 0.22 : 0.38,
+          type: isSynth ? 'square' : 'triangle',
+          gainPeak: isSynth ? 0.032 : 0.055,
+          pan: pan * 0.85,
+          wet: 0.55,
+          filterHz: isSynth ? 1900 : 3800
+        });
+
+        // Subtle filtered attack pop for tactile punch
+        playTone({
+          ctx,
+          freq: baseFreq * 3.0,
+          freqEnd: baseFreq * 1.5,
+          start: now,
+          duration: 0.055,
+          type: 'triangle',
+          gainPeak: 0.045,
+          pan,
+          wet: 0.15,
+          filterHz: 2800
+        });
+      }
+
+      // 3. Ascending harmonic sparkle chord arpeggios for combos (2x, 3x, 4x+)
+      function playComboArpeggio(comboCount = 2) {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime + 0.03;
+        const isSynth = soundMode === 'synth';
+        const voices = Math.min(6, Math.max(3, comboCount + 1));
+        const chord = [523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98];
+
+        for (let i = 0; i < voices; i++) {
+          const t = now + i * 0.048;
+          const pan = -0.6 + (i / Math.max(1, voices - 1)) * 1.2;
+          playTone({
+            ctx,
+            freq: chord[i],
+            start: t,
+            duration: 0.32,
+            type: isSynth ? 'triangle' : 'sine',
+            gainPeak: isSynth ? 0.065 : 0.075,
+            pan,
+            wet: 0.55,
+            filterHz: isSynth ? 2600 : null
+          });
+        }
+      }
+
+      // 4. Tactile UI sounds: Undo, New Game, Theme Switch
+      function playUndoSound() {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        playTone({
+          ctx,
+          freq: 480,
+          freqEnd: 220,
+          start: now,
+          duration: 0.16,
+          type: soundMode === 'synth' ? 'sawtooth' : 'sine',
+          gainPeak: 0.08,
+          pan: -0.25,
+          wet: 0.3,
+          filterHz: 1400
+        });
+      }
+
+      function playNewGameSound() {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const notes = [392.0, 523.25, 659.25, 783.99];
+        notes.forEach((f, i) => {
+          playTone({
+            ctx,
+            freq: f,
+            start: now + i * 0.055,
+            duration: 0.28,
+            type: soundMode === 'synth' ? 'triangle' : 'sine',
+            gainPeak: 0.075,
+            pan: -0.45 + i * 0.3,
+            wet: 0.45
+          });
+        });
+      }
+
+      function playThemeSwitchSound() {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const isSynth = soundMode === 'synth';
+        playTone({
+          ctx,
+          freq: isSynth ? 587.33 : 659.25,
+          freqEnd: isSynth ? 880 : 987.77,
+          start: now,
+          duration: 0.12,
+          type: isSynth ? 'square' : 'sine',
+          gainPeak: 0.055,
+          pan: 0.15,
+          wet: 0.35,
+          filterHz: 2200
+        });
+      }
+
+      // 5. Dramatic fanfare chord progression on reaching 2048
+      function playWinSound() {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const progression = [
+          { t: 0.0, notes: [261.63, 329.63, 392.0, 523.25] },
+          { t: 0.22, notes: [293.66, 369.99, 440.0, 587.33] },
+          { t: 0.46, notes: [392.0, 493.88, 587.33, 783.99, 1046.5] }
+        ];
+        progression.forEach((chord) => {
+          chord.notes.forEach((freq, i) => {
+            playTone({
+              ctx,
+              freq,
+              start: now + chord.t + i * 0.025,
+              duration: 0.72,
+              type: i === 0 ? 'triangle' : soundMode === 'synth' ? 'sawtooth' : 'sine',
+              gainPeak: i === 0 ? 0.085 : 0.06,
+              pan: -0.5 + (i / chord.notes.length) * 1.0,
+              wet: 0.62,
+              filterHz: 2600
+            });
+          });
+        });
+      }
+
+      // Gentle descending synth cadence on Game Over
+      function playGameOverSound() {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const notes = [440.0, 392.0, 329.63, 261.63];
+        notes.forEach((freq, i) => {
+          playTone({
+            ctx,
+            freq,
+            start: now + i * 0.14,
+            duration: 0.48,
+            type: soundMode === 'synth' ? 'triangle' : 'sine',
+            gainPeak: 0.075,
+            pan: 0.35 - i * 0.23,
+            wet: 0.55,
+            filterHz: 1400
+          });
+        });
+      }
+
+      // Tile color lookup for bursts & popups
+      const TILE_PARTICLE_COLORS = {
+        4: '#34d399',
+        8: '#fbbf24',
+        16: '#fb923c',
+        32: '#fb7185',
+        64: '#e879f9',
+        128: '#a78bfa',
+        256: '#22d3ee',
+        512: '#4ade80',
+        1024: '#f472b6',
+        2048: '#fde047'
+      };
+
+      // Milestone Voice & Visual Callouts (first time per game)
+      const MILESTONES = {
+        64:   { text: "Nice! Keep it up! ✨", spoken: "Nice! Keep it up, you're doing great!", glow: '#e879f9' },
+        128:  { text: "Good! You're on a roll! 🔥", spoken: "Good! You're on a roll, keep going!", glow: '#a78bfa' },
+        512:  { text: "Very Good! Almost there! 🚀", spoken: "Very good! Amazing focus, you're almost there!", glow: '#4ade80' },
+        1024: { text: "Excellent! Incredible! 🏆", spoken: "Excellent! That was incredible, you're so close to 2048!", glow: '#f472b6' }
+      };
+
+      // Uplifting milestone sparkle chime
+      function playMilestoneChime(value = 64) {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const isSynth = soundMode === 'synth';
+        const baseNotes = value >= 1024
+          ? [523.25, 659.25, 783.99, 1046.5, 1318.51]
+          : value >= 512
+          ? [493.88, 659.25, 783.99, 987.77]
+          : value >= 128
+          ? [440.0, 554.37, 659.25, 880.0]
+          : [392.0, 493.88, 587.33, 783.99];
+
+        baseNotes.forEach((freq, i) => {
+          playTone({
+            ctx,
+            freq,
+            start: now + i * 0.065,
+            duration: 0.42,
+            type: isSynth ? 'triangle' : 'sine',
+            gainPeak: isSynth ? 0.075 : 0.095,
+            pan: -0.5 + (i / Math.max(1, baseNotes.length - 1)) * 1.0,
+            wet: 0.58,
+            filterHz: isSynth ? 2800 : null
+          });
+        });
+      }
+
+      function pickEncouragingVoice() {
+        try {
+          const voices = window.speechSynthesis.getVoices();
+          if (!voices || voices.length === 0) return null;
+          // Prefer friendly, natural-sounding English voices when available
+          return (
+            voices.find(v => /en/i.test(v.lang) && /(samantha|google us english|google uk english female|aria|jenny|ava|natural|enhanced)/i.test(v.name)) ||
+            voices.find(v => /^en(-|_)(us|gb|in)/i.test(v.lang)) ||
+            voices.find(v => /^en/i.test(v.lang)) ||
+            null
+          );
+        } catch {
+          return null;
+        }
+      }
+
+      function speakMilestone(text) {
+        if (soundMode === 'muted') return;
+        if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(text);
+          const friendlyVoice = pickEncouragingVoice();
+          if (friendlyVoice) utterance.voice = friendlyVoice;
+          utterance.rate = 1.02;
+          utterance.pitch = 1.15;
+          utterance.volume = 0.96;
+          window.speechSynthesis.speak(utterance);
+        } catch {
+          // Safely ignore if speech synthesis is blocked or unavailable
+        }
+      }
+
+      function triggerMilestoneCallout(value, row, col) {
+        const info = MILESTONES[value];
+        if (!info || reachedMilestones.has(value)) return;
+        reachedMilestones.add(value);
+
+        // Spoken encouraging voice callout
+        speakMilestone(info.spoken || info.text);
+
+        // Uplifting musical chime
+        playMilestoneChime(value);
+
+        // Extra celebratory particle burst
+        spawnMergeBurst(row, col, value);
+        spawnConfettiBurst(value >= 512 ? 75 : 40);
+        triggerPulseWave(info.glow);
+
+        // Bold animated center-top banner
+        if (milestoneLayer) {
+          milestoneLayer.innerHTML = '';
+          const banner = document.createElement('div');
+          banner.className = 'milestone-banner';
+          banner.style.setProperty('--milestone-glow', info.glow);
+
+          const badge = document.createElement('span');
+          badge.className = 'milestone-banner-badge';
+          badge.textContent = `${value} Tile Reached`;
+
+          const label = document.createElement('span');
+          label.className = 'milestone-banner-text';
+          label.textContent = info.text;
+
+          banner.appendChild(badge);
+          banner.appendChild(label);
+          milestoneLayer.appendChild(banner);
+          setTimeout(() => banner.remove(), 2100);
+        }
+      }
+
+      // Living Background Canvas (Sparkles + Parallax + Merge Pulse Waves)
+      const bgCanvas = document.getElementById('bg-canvas');
+      const bgCtx = bgCanvas.getContext('2d');
+      let sparkles = [];
+      let pulseWaves = [];
+      let pointerX = 0;
+      let pointerY = 0;
+      let smoothPointerX = 0;
+      let smoothPointerY = 0;
+
+      window.addEventListener('mousemove', (e) => {
+        pointerX = (e.clientX / window.innerWidth - 0.5) * 2;
+        pointerY = (e.clientY / window.innerHeight - 0.5) * 2;
+      });
+
+      function triggerPulseWave(colorOverride) {
+        const rect = boardWrapper.getBoundingClientRect();
+        pulseWaves.push({
+          x: rect.left + rect.width / 2,
+          y: rect.top + rect.height / 2,
+          r: rect.width * 0.28,
+          maxR: Math.max(window.innerWidth, window.innerHeight) * 0.72,
+          alpha: 0.42,
+          color: colorOverride || THEME_PALETTES[currentTheme][0]
+        });
+      }
+
+      function resizeBgCanvas() {
+        bgCanvas.width = window.innerWidth;
+        bgCanvas.height = window.innerHeight;
+        const count = Math.min(68, Math.floor((bgCanvas.width * bgCanvas.height) / 18000));
+        const pal = THEME_PALETTES[currentTheme];
+        sparkles = Array.from({ length: count }, () => ({
+          x: Math.random() * bgCanvas.width,
+          y: Math.random() * bgCanvas.height,
+          r: Math.random() * 2.2 + 0.6,
+          vx: (Math.random() - 0.5) * 0.26,
+          vy: -Math.random() * 0.32 - 0.08,
+          depth: 0.4 + Math.random() * 1.4,
+          alpha: Math.random() * 0.7 + 0.2,
+          phase: Math.random() * Math.PI * 2,
+          color: pal[Math.floor(Math.random() * pal.length)]
+        }));
+      }
+
+      function animateBg() {
+        bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+        smoothPointerX += (pointerX - smoothPointerX) * 0.04;
+        smoothPointerY += (pointerY - smoothPointerY) * 0.04;
+        const t = performance.now() * 0.002;
+
+        // Draw radiating merge pulse waves
+        for (let i = pulseWaves.length - 1; i >= 0; i--) {
+          const w = pulseWaves[i];
+          w.r += 11;
+          w.alpha *= 0.94;
+          if (w.alpha < 0.015 || w.r > w.maxR) {
+            pulseWaves.splice(i, 1);
+            continue;
+          }
+          bgCtx.save();
+          bgCtx.globalAlpha = w.alpha;
+          bgCtx.strokeStyle = w.color;
+          bgCtx.lineWidth = 3.5;
+          bgCtx.beginPath();
+          bgCtx.arc(w.x, w.y, w.r, 0, Math.PI * 2);
+          bgCtx.stroke();
+          bgCtx.restore();
+        }
+
+        // Draw twinkling parallax sparkles
+        for (const s of sparkles) {
+          s.x += s.vx;
+          s.y += s.vy;
+          if (s.y < -10) { s.y = bgCanvas.height + 10; s.x = Math.random() * bgCanvas.width; }
+          if (s.x < -10) s.x = bgCanvas.width + 10;
+          if (s.x > bgCanvas.width + 10) s.x = -10;
+
+          const px = s.x - smoothPointerX * 18 * s.depth;
+          const py = s.y - smoothPointerY * 14 * s.depth;
+          const twinkle = 0.5 + 0.5 * Math.sin(t + s.phase);
+
+          bgCtx.globalAlpha = s.alpha * twinkle;
+          bgCtx.fillStyle = s.color;
+          bgCtx.beginPath();
+          bgCtx.arc(px, py, s.r, 0, Math.PI * 2);
+          bgCtx.fill();
+        }
+        bgCtx.globalAlpha = 1;
+        requestAnimationFrame(animateBg);
+      }
+
+      // Foreground FX Canvas (Glowing Rings + Particle Bursts + Confetti)
+      const fxCanvas = document.getElementById('fx-canvas');
+      const fxCtx = fxCanvas.getContext('2d');
+      let fxParticles = [];
+      let fxRunning = false;
+      let confettiTimer = null;
+
+      function resizeFxCanvas() {
+        fxCanvas.width = window.innerWidth;
+        fxCanvas.height = window.innerHeight;
+      }
+
+      function spawnMergeBurst(row, col, value) {
+        const rect = tileLayer.getBoundingClientRect();
+        const gap = getGapPx();
+        const tileSize = (tileLayer.clientWidth - gap * 3) / 4;
+        const cx = rect.left + col * (tileSize + gap) + tileSize / 2;
+        const cy = rect.top + row * (tileSize + gap) + tileSize / 2;
+        const baseColor = TILE_PARTICLE_COLORS[value] || THEME_PALETTES[currentTheme][0];
+
+        // Expanding glowing ring
+        fxParticles.push({
+          type: 'ring',
+          x: cx,
+          y: cy,
+          r: tileSize * 0.25,
+          maxR: tileSize * 1.1,
+          color: baseColor,
+          life: 1,
+          decay: 0.055
+        });
+
+        // Radial spark burst
+        const count = value >= 128 ? 18 : 13;
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+          const speed = 2.0 + Math.random() * 4.2;
+          fxParticles.push({
+            type: 'burst',
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            size: 3 + Math.random() * 4,
+            color: i % 3 === 0 ? '#ffffff' : baseColor,
+            life: 1,
+            decay: 0.032 + Math.random() * 0.02
+          });
+        }
+        ensureFxLoop();
+      }
+
+      function spawnCellPopup(row, col, text, color, scale = 1) {
+        const gap = getGapPx();
+        const tileSize = (tileLayer.clientWidth - gap * 3) / 4;
+        const x = col * (tileSize + gap) + tileSize / 2;
+        const y = row * (tileSize + gap) + tileSize / 2;
+
+        const el = document.createElement('div');
+        el.className = 'cell-popup';
+        el.textContent = text;
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+        el.style.color = color;
+        el.style.fontSize = `${Math.round(18 * scale)}px`;
+        popupLayer.appendChild(el);
+        setTimeout(() => el.remove(), 800);
+      }
+
+      function triggerMicroShake() {
+        shellFrame.classList.remove('shake-active');
+        void shellFrame.offsetWidth;
+        shellFrame.classList.add('shake-active');
+      }
+
+      function spawnConfettiBurst(amount = 100) {
+        const colors = THEME_PALETTES[currentTheme];
+        for (let i = 0; i < amount; i++) {
+          fxParticles.push({
+            type: 'confetti',
+            x: Math.random() * fxCanvas.width,
+            y: -20 - Math.random() * 140,
+            vx: (Math.random() - 0.5) * 4.5,
+            vy: 2.5 + Math.random() * 4.8,
+            w: 6 + Math.random() * 7,
+            h: 4 + Math.random() * 5,
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.24,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            life: 1,
+            decay: 0.0045 + Math.random() * 0.0035
+          });
+        }
+        ensureFxLoop();
+      }
+
+      function startConfettiCelebration() {
+        spawnConfettiBurst(120);
+        clearInterval(confettiTimer);
+        let rounds = 0;
+        confettiTimer = setInterval(() => {
+          rounds++;
+          if (rounds > 3) {
+            clearInterval(confettiTimer);
+            return;
+          }
+          spawnConfettiBurst(60);
+        }, 650);
+      }
+
+      function ensureFxLoop() {
+        if (fxRunning) return;
+        fxRunning = true;
+        requestAnimationFrame(stepFx);
+      }
+
+      function stepFx() {
+        fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+        for (let i = fxParticles.length - 1; i >= 0; i--) {
+          const p = fxParticles[i];
+          p.life -= p.decay;
+          if (p.life <= 0) {
+            fxParticles.splice(i, 1);
+            continue;
+          }
+          fxCtx.globalAlpha = Math.max(0, p.life);
+
+          if (p.type === 'ring') {
+            p.r += (p.maxR - p.r) * 0.16;
+            fxCtx.strokeStyle = p.color;
+            fxCtx.lineWidth = 4 * p.life;
+            fxCtx.beginPath();
+            fxCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            fxCtx.stroke();
+          } else if (p.type === 'burst') {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vx *= 0.93;
+            p.vy *= 0.93;
+            fxCtx.fillStyle = p.color;
+            fxCtx.beginPath();
+            fxCtx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+            fxCtx.fill();
+          } else {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += p.vRot;
+            fxCtx.fillStyle = p.color;
+            fxCtx.save();
+            fxCtx.translate(p.x, p.y);
+            fxCtx.rotate(p.rot);
+            fxCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            fxCtx.restore();
+          }
+        }
+        fxCtx.globalAlpha = 1;
+        if (fxParticles.length > 0) {
+          requestAnimationFrame(stepFx);
+        } else {
+          fxRunning = false;
+        }
+      }
+
+      // Game State
+      let grid = [];
+      let score = 0;
+      let bestScore = loadBestScore();
+      let history = [];
+      let hasWon = false;
+      let keepPlaying = false;
+      let isGameOver = false;
+      let nextTileId = 1;
+      let isAnimating = false;
+      let comboStreak = 0;
+      let reachedMilestones = new Set();
+
+      const tileElements = new Map();
+
+      function loadBestScore() {
+        try {
+          const saved = localStorage.getItem(STORAGE_BEST_KEY);
+          return saved ? Math.max(0, parseInt(saved, 10) || 0) : 0;
+        } catch {
+          return 0;
+        }
+      }
+
+      function saveBestScore(val) {
+        try { localStorage.setItem(STORAGE_BEST_KEY, String(val)); } catch {}
+      }
+
+      function saveGameState() {
+        try {
+          localStorage.setItem(STORAGE_STATE_KEY, JSON.stringify({
+            grid, score, history, hasWon, keepPlaying, isGameOver, nextTileId,
+            reachedMilestones: Array.from(reachedMilestones)
+          }));
+        } catch {}
+      }
+
+      function loadGameState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_STATE_KEY);
+          if (!raw) return false;
+          const data = JSON.parse(raw);
+          if (!Array.isArray(data.grid) || data.grid.length !== GRID_SIZE) return false;
+          grid = data.grid;
+          score = Number(data.score) || 0;
+          history = Array.isArray(data.history) ? data.history : [];
+          hasWon = Boolean(data.hasWon);
+          keepPlaying = Boolean(data.keepPlaying);
+          isGameOver = Boolean(data.isGameOver);
+          nextTileId = Number(data.nextTileId) || 1;
+          reachedMilestones = new Set(Array.isArray(data.reachedMilestones) ? data.reachedMilestones : []);
+          return true;
+        } catch {
+          return false;
+        }
+      }
+
+      function createEmptyGrid() {
+        return Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null));
+      }
+
+      function cloneGrid(g) {
+        return g.map(row => row.map(cell => (cell ? { id: cell.id, value: cell.value } : null)));
+      }
+
+      function getEmptyCells(g) {
+        const empty = [];
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            if (!g[r][c]) empty.push({ r, c });
+          }
+        }
+        return empty;
+      }
+
+      function spawnRandomTile() {
+        const empty = getEmptyCells(grid);
+        if (empty.length === 0) return null;
+        const { r, c } = empty[Math.floor(Math.random() * empty.length)];
+        const tile = {
+          id: nextTileId++,
+          value: Math.random() < 0.9 ? 2 : 4,
+          isNew: true
+        };
+        grid[r][c] = tile;
+        return { r, c, tile };
+      }
+
+      function getGapPx() {
+        return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gap')) || 12;
+      }
+
+      function setTilePosition(el, row, col) {
+        const gap = getGapPx();
+        const tileSize = (tileLayer.clientWidth - gap * 3) / 4;
+        const x = col * (tileSize + gap);
+        const y = row * (tileSize + gap);
+        el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      }
+
+      function getTileClass(value) {
+        const base = value > 2048 ? 'tile-super' : `tile-${value}`;
+        return value >= 256 ? `${base} tile-shimmer` : base;
+      }
+
+      function renderBoard(animateNewAndMerged = true) {
+        const activeIds = new Set();
+
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            const cell = grid[r][c];
+            if (!cell) continue;
+
+            activeIds.add(cell.id);
+            let el = tileElements.get(cell.id);
+
+            if (!el) {
+              el = document.createElement('div');
+              el.className = `tile ${getTileClass(cell.value)}`;
+              if (animateNewAndMerged && cell.isNew) el.classList.add('tile-new');
+              const inner = document.createElement('div');
+              inner.className = 'tile-inner';
+              inner.textContent = cell.value;
+              el.appendChild(inner);
+              tileLayer.appendChild(el);
+              tileElements.set(cell.id, el);
+            } else {
+              el.className = `tile ${getTileClass(cell.value)}`;
+              const inner = el.firstElementChild;
+              if (inner.textContent !== String(cell.value)) inner.textContent = cell.value;
+              if (animateNewAndMerged && cell.merged) {
+                el.classList.add('tile-merged');
+                inner.style.animation = 'none';
+                void inner.offsetWidth;
+                inner.style.animation = '';
+              }
+            }
+
+            setTilePosition(el, r, c);
+            delete cell.isNew;
+            delete cell.merged;
+          }
+        }
+
+        for (const [id, el] of tileElements.entries()) {
+          if (!activeIds.has(id)) {
+            el.remove();
+            tileElements.delete(id);
+          }
+        }
+
+        updateUI();
+      }
+
+      function popNumber(el) {
+        el.classList.remove('score-pop');
+        void el.offsetWidth;
+        el.classList.add('score-pop');
+      }
+
+      function updateUI(scoreDelta = 0) {
+        scoreEl.textContent = score.toLocaleString();
+        if (scoreDelta > 0) popNumber(scoreEl);
+
+        if (score > bestScore) {
+          bestScore = score;
+          saveBestScore(bestScore);
+          popNumber(bestScoreEl);
+        }
+        bestScoreEl.textContent = bestScore.toLocaleString();
+
+        if (scoreDelta > 0) {
+          const badge = document.createElement('span');
+          badge.className = 'score-delta';
+          badge.textContent = `+${scoreDelta}`;
+          scoreDeltaContainer.appendChild(badge);
+          setTimeout(() => badge.remove(), 700);
+        }
+
+        const canUndo = history.length > 0;
+        undoBtn.disabled = !canUndo;
+        gameoverUndoBtn.disabled = !canUndo;
+        if (canUndo) {
+          undoCountEl.textContent = history.length;
+          undoCountEl.classList.remove('hidden');
+        } else {
+          undoCountEl.classList.add('hidden');
+        }
+
+        winOverlay.classList.toggle('active', hasWon && !keepPlaying);
+
+        if (isGameOver) {
+          finalScoreEl.textContent = score.toLocaleString();
+          gameoverOverlay.classList.add('active');
+        } else {
+          gameoverOverlay.classList.remove('active');
+        }
+      }
+
+      function canMoveAny() {
+        if (getEmptyCells(grid).length > 0) return true;
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            const val = grid[r][c].value;
+            if (r + 1 < GRID_SIZE && grid[r + 1][c].value === val) return true;
+            if (c + 1 < GRID_SIZE && grid[r][c + 1].value === val) return true;
+          }
+        }
+        return false;
+      }
+
+      function move(direction) {
+        if (isAnimating || isGameOver || (hasWon && !keepPlaying)) return;
+
+        const isVertical = direction === 'up' || direction === 'down';
+        const isReverse = direction === 'right' || direction === 'down';
+
+        const prevSnapshot = {
+          grid: cloneGrid(grid),
+          score,
+          hasWon,
+          keepPlaying
+        };
+
+        let moved = false;
+        let gainedScore = 0;
+        let reached2048ThisMove = false;
+        const mergeEvents = [];
+        const nextGrid = createEmptyGrid();
+
+        for (let i = 0; i < GRID_SIZE; i++) {
+          const line = [];
+          for (let j = 0; j < GRID_SIZE; j++) {
+            const r = isVertical ? j : i;
+            const c = isVertical ? i : j;
+            if (grid[r][c]) line.push({ ...grid[r][c] });
+          }
+
+          if (isReverse) line.reverse();
+
+          const mergedLine = [];
+          let idx = 0;
+          while (idx < line.length) {
+            const current = line[idx];
+            if (idx + 1 < line.length && current.value === line[idx + 1].value) {
+              const newValue = current.value * 2;
+              gainedScore += newValue;
+              if (newValue === 2048) reached2048ThisMove = true;
+              mergedLine.push({ id: current.id, value: newValue, merged: true });
+              idx += 2;
+              moved = true;
+            } else {
+              mergedLine.push({ id: current.id, value: current.value });
+              idx += 1;
+            }
+          }
+
+          if (isReverse) mergedLine.reverse();
+
+          const startIdx = isReverse ? GRID_SIZE - mergedLine.length : 0;
+          for (let k = 0; k < mergedLine.length; k++) {
+            const targetIdx = startIdx + k;
+            const r = isVertical ? targetIdx : i;
+            const c = isVertical ? i : targetIdx;
+            nextGrid[r][c] = mergedLine[k];
+
+            if (mergedLine[k].merged) {
+              mergeEvents.push({ r, c, value: mergedLine[k].value });
+            }
+
+            const orig = grid[r][c];
+            if (!orig || orig.id !== mergedLine[k].id || orig.value !== mergedLine[k].value) {
+              moved = true;
+            }
+          }
+        }
+
+        if (!moved) return;
+
+        history.push(prevSnapshot);
+        if (history.length > MAX_HISTORY) history.shift();
+
+        grid = nextGrid;
+        score += gainedScore;
+        if (reached2048ThisMove && !hasWon) hasWon = true;
+
+        if (mergeEvents.length > 0) {
+          comboStreak++;
+        } else {
+          comboStreak = 0;
+        }
+
+        isAnimating = true;
+        const spawned = spawnRandomTile();
+        renderBoard(true);
+        updateUI(gainedScore);
+
+        // Trigger bursts, rings, floating popups, pulse waves & micro-shake
+        if (mergeEvents.length > 0) {
+          let maxVal = 0;
+          let maxCol = 1.5;
+          let highestMilestoneEvent = null;
+          for (const ev of mergeEvents) {
+            if (ev.value >= maxVal) {
+              maxVal = ev.value;
+              maxCol = ev.c;
+            }
+            if (MILESTONES[ev.value] && !reachedMilestones.has(ev.value)) {
+              if (!highestMilestoneEvent || ev.value > highestMilestoneEvent.value) {
+                highestMilestoneEvent = ev;
+              }
+            }
+            spawnMergeBurst(ev.r, ev.c, ev.value);
+            const popColor = TILE_PARTICLE_COLORS[ev.value] || '#fde047';
+            spawnCellPopup(ev.r, ev.c, `+${ev.value}`, popColor, ev.value >= 128 ? 1.25 : 1);
+          }
+
+          if (highestMilestoneEvent) {
+            triggerMilestoneCallout(highestMilestoneEvent.value, highestMilestoneEvent.r, highestMilestoneEvent.c);
+          }
+
+          // Combo / big-merge banner popup + sparkle arpeggio
+          const comboPower = Math.max(mergeEvents.length, comboStreak);
+          if (mergeEvents.length >= 2 || comboStreak >= 2) {
+            const first = mergeEvents[0];
+            const label = maxVal >= 512 ? 'AMAZING!' : `COMBO x${comboPower}!`;
+            spawnCellPopup(Math.max(0, first.r - 0.35), first.c, label, '#fde047', 1.3);
+            if (!reached2048ThisMove) playComboArpeggio(comboPower);
+          }
+
+          triggerPulseWave(TILE_PARTICLE_COLORS[maxVal]);
+
+          if (maxVal >= 128 || mergeEvents.length >= 2) {
+            triggerMicroShake();
+          }
+
+          if (reached2048ThisMove) {
+            playWinSound();
+            startConfettiCelebration();
+          } else {
+            playMergeSound(maxVal, comboStreak, maxCol);
+          }
+        } else {
+          playMoveSound(direction);
+          if (spawned) playSpawnSound(spawned.c);
+        }
+
+        setTimeout(() => {
+          isAnimating = false;
+          if (!canMoveAny()) {
+            isGameOver = true;
+            playGameOverSound();
+            updateUI();
+          }
+          saveGameState();
+        }, 135);
+      }
+
+      function undo() {
+        if (history.length === 0 || isAnimating) return;
+        const last = history.pop();
+        grid = last.grid;
+        score = last.score;
+        hasWon = last.hasWon;
+        keepPlaying = last.keepPlaying;
+        isGameOver = false;
+        comboStreak = 0;
+
+        playUndoSound();
+        renderBoard(false);
+        saveGameState();
+      }
+
+      function startNewGame(withSound = true) {
+        clearInterval(confettiTimer);
+        grid = createEmptyGrid();
+        score = 0;
+        history = [];
+        hasWon = false;
+        keepPlaying = false;
+        isGameOver = false;
+        nextTileId = 1;
+        isAnimating = false;
+        comboStreak = 0;
+        reachedMilestones = new Set();
+
+        tileElements.forEach(el => el.remove());
+        tileElements.clear();
+        popupLayer.innerHTML = '';
+        if (milestoneLayer) milestoneLayer.innerHTML = '';
+
+        spawnRandomTile();
+        spawnRandomTile();
+        renderBoard(true);
+        saveGameState();
+        if (withSound) playNewGameSound();
+      }
+
+      // Keyboard Controls
+      window.addEventListener('keydown', (e) => {
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {
+          e.preventDefault();
+        }
+        const key = e.key.toLowerCase();
+        if (key === 'z' && (e.ctrlKey || e.metaKey || !e.shiftKey)) {
+          e.preventDefault();
+          undo();
+          return;
+        }
+        switch (key) {
+          case 'arrowup': case 'w': move('up'); break;
+          case 'arrowright': case 'd': move('right'); break;
+          case 'arrowdown': case 's': move('down'); break;
+          case 'arrowleft': case 'a': move('left'); break;
+        }
+      });
+
+      // Touch / Swipe Controls
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let touchActive = false;
+
+      boardWrapper.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        touchActive = true;
+      }, { passive: true });
+
+      boardWrapper.addEventListener('touchmove', (e) => {
+        if (touchActive) e.preventDefault();
+      }, { passive: false });
+
+      boardWrapper.addEventListener('touchend', (e) => {
+        if (!touchActive) return;
+        touchActive = false;
+        const touch = e.changedTouches[0];
+        const dx = touch.clientX - touchStartX;
+        const dy = touch.clientY - touchStartY;
+        if (Math.abs(dx) < 24 && Math.abs(dy) < 24) return;
+        if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 'right' : 'left');
+        else move(dy > 0 ? 'down' : 'up');
+      }, { passive: true });
+
+      // Buttons
+      soundBtn.addEventListener('click', () => {
+        const nextIdx = (SOUND_MODES.indexOf(soundMode) + 1) % SOUND_MODES.length;
+        soundMode = SOUND_MODES[nextIdx];
+        updateSoundIcon();
+        saveSoundMode(soundMode);
+        if (soundMode !== 'muted') playThemeSwitchSound();
+      });
+      undoBtn.addEventListener('click', undo);
+      newGameBtn.addEventListener('click', () => startNewGame(true));
+      keepPlayingBtn.addEventListener('click', () => {
+        keepPlaying = true;
+        updateUI();
+        saveGameState();
+      });
+      winRestartBtn.addEventListener('click', () => startNewGame(true));
+      gameoverUndoBtn.addEventListener('click', undo);
+      gameoverRestartBtn.addEventListener('click', () => startNewGame(true));
+
+      window.addEventListener('resize', () => {
+        resizeBgCanvas();
+        resizeFxCanvas();
+        renderBoard(false);
+      });
+
+      // Initialize
+      updateSoundIcon();
+      resizeBgCanvas();
+      resizeFxCanvas();
+      applyTheme(currentTheme);
+      requestAnimationFrame(animateBg);
+
+      if (!loadGameState()) {
+        startNewGame(false);
+      } else {
+        renderBoard(false);
+      }
+    })();
+  </script>
+</body>
+</html>
